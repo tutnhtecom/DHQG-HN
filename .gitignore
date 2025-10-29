@@ -1,0 +1,4 @@
+.docker/nginx.local.conf
+/.idea
+/storage
+docker-compose.yml

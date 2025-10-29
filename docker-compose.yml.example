@@ -1,0 +1,64 @@
+name: vnu
+
+services:
+    vnu_nginx:
+        container_name: vnu_nginx
+        image: nginx:latest
+        ports:
+            - "80:80"
+        volumes:
+            - .:/app
+            - ./.docker/nginx.local.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - vnu_app
+        networks:
+            - vnu_network
+
+    vnu_app:
+        container_name: vnu_app
+        build:
+            context: .
+            dockerfile: ./.docker/Dockerfile
+        working_dir: /app
+        volumes:
+            - .:/app
+            - ./.docker/php.ini:/usr/local/etc/php/php.ini
+        networks:
+            - vnu_network
+
+    vnu_database:
+        container_name: vnu_database
+        image: library/mysql:8.0
+        command: --default-authentication-plugin=mysql_native_password
+        environment:
+            MYSQL_ROOT_PASSWORD: 239199aa
+            MYSQL_USER: vnu
+            MYSQL_PASSWORD: b85d1f3e
+            MYSQL_DATABASE: vnu
+        volumes:
+            - vnu_database_data:/var/lib/mysql
+            - ./.docker/mysql.cnf:/etc/mysql/conf.d/custom.cnf
+        networks:
+            - vnu_network
+
+    vnu_phpmyadmin:
+        container_name: vnu_phpmyadmin
+        depends_on:
+            - vnu_database
+        image: phpmyadmin/phpmyadmin:latest
+        ports:
+            - '8080:80'
+        environment:
+            PMA_HOST: vnu_database
+            PMA_USER: root
+            PMA_PASSWORD: 239199aa
+        networks:
+            - vnu_network
+
+volumes:
+    vnu_database_data:
+        driver: local
+
+networks:
+    vnu_network:
+        driver: bridge

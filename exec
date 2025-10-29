@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# Có sự hỗ trợ của ChatGPT
+
+if [ -z "$1" ]; then
+  echo "❌ Thiếu command cần thực thi."
+  echo "Cách dùng: sh exec \"php artisan migrate\""
+  exit 1
+fi
+
+SERVICE_NAME="vnu_app"
+
+if [ "$1" = "make" ]; then
+  if [ -z "$2" ] || [ -z "$3" ]; then
+    echo "❌ Thiếu tham số cho lệnh make."
+    echo "Cách dùng: sh exec make controller AbcController"
+    exit 1
+  fi
+  TYPE="$2"
+  NAME="$3"
+  CMD="php artisan make:$TYPE $NAME"
+else
+  # Map các lệnh rút gọn
+  case "$1" in
+    migrate)
+      CMD="php artisan migrate"
+      ;;
+    seed)
+      CMD="php artisan db:seed"
+      ;;
+    fresh)
+      CMD="php artisan migrate:fresh --seed"
+      ;;
+    tinker)
+      CMD="php artisan tinker"
+      ;;
+    test)
+      CMD="php artisan test"
+      ;;
+    *)
+      CMD="$@"
+      ;;
+  esac
+fi
+
+if docker compose ps --status running | grep -q "$SERVICE_NAME"; then
+  echo "🚀 Thực thi trong container '$SERVICE_NAME'..."
+  docker compose exec $SERVICE_NAME sh -c "cd application && $CMD"
+else
+  echo "⚠️ Container '$SERVICE_NAME' hiện không online."
+  exit 1
+fi

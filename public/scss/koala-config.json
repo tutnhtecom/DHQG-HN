@@ -1,0 +1,13 @@
+{
+	"mappings": [
+	],
+
+	"ignores": [
+		"*.json", "*.txt", "test", "path/libs"
+	],
+
+	"options": {
+	},
+
+	"includePaths": []
+}
